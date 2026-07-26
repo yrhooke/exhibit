@@ -18,9 +18,11 @@ python manage.py makemigrations
 python manage.py migrate
 
 # Tests (settings default to config.settings.test via pytest.ini)
+# Real, tracked tests currently only exist under exhibit/users/tests/ (forms/views/models/urls).
+# exhibit/catalogue has no test coverage yet (catalogue/tests.py is just the default stub).
 pytest
-pytest exhibit/catalogue/tests/test_views/            # a subdirectory
-pytest exhibit/catalogue/tests/test_views/some_file.py::TestClass::test_name  # single test
+pytest exhibit/users/tests/            # a subdirectory
+pytest exhibit/users/tests/some_file.py::TestClass::test_name  # single test
 coverage run -m pytest && coverage html && open htmlcov/index.html
 
 # Type checking
@@ -54,7 +56,7 @@ The catalogue domain revolves around four resources with parallel CRUD view/temp
 
 ### API surface
 
-`exhibit/catalogue/views/api.py` and related URL entries (`api/addworkinexhibition`, `api/exhibitionsforartwork/<pk>`, `api/saledata`, `api/imageuploadauth`) back the Elm frontend's AJAX calls (uses Django REST Framework, `coreapi`). Image uploads authenticate directly to S3 via `S3AuthAPIView` (see `django-storages`/`boto3` in `requirements/base.txt`) rather than proxying uploads through Django.
+`exhibit/catalogue/views/api.py` and related URL entries (`api/addworkinexhibition`, `api/exhibitionsforartwork/<pk>`, `api/saledata`, `api/imageuploadauth`) back the Elm frontend's AJAX calls (uses Django REST Framework). Image uploads authenticate directly to S3 via `S3AuthAPIView` (see `django-storages`/`boto3` in `requirements/base.txt`) rather than proxying uploads through Django.
 
 ### Elm frontend
 
