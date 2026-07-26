@@ -52,6 +52,7 @@ EMAIL_BACKEND = env(
 EMAIL_HOST = "localhost"
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-port
 EMAIL_PORT = 1025
+ACCOUNT_EMAIL_CONFIRMATION_COOLDOWN = 0
 
 # django-debug-toolbar
 # ------------------------------------------------------------------------------

@@ -16,7 +16,7 @@ class S3MediaStorage(S3Boto3Storage):
     file_overwrite = False
 
     def __init__(self, *args, **kwargs):
-        kwargs['bucket'] = getattr(settings, 'AWS_MEDIA_BUCKET_NAME')
+        kwargs['bucket_name'] = getattr(settings, 'AWS_MEDIA_BUCKET_NAME')
         kwargs['custom_domain'] = getattr(settings, 'AWS_S3_MEDIA_CUSTOM_DOMAIN')
         super(S3MediaStorage, self).__init__(*args, **kwargs)
 
