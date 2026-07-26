@@ -70,13 +70,13 @@
         </div>
         <div id="object-details-body" class="details-list form-inline">
             {% for field in form.visible_fields %}
-            {% ifnotequal field.label form.name.label %}
+            {% if field.label != form.name.label %}
             {% if field.field.widget.input_type == None %}
             {% include "catalogue/utils/field.html" with field=field ungroup=True %}
             {% else %}
             {% include "catalogue/utils/field.html" with field=field %}
             {% endif %}
-            {% endifnotequal %}
+            {% endif %}
             {% endfor %}
         </div>
     </form>

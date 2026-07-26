@@ -17,9 +17,18 @@ AWS_S3_ENDPOINT_URL=f"https://{AWS_S3_REGION_DOMAIN}"
 AWS_LOCATION = env('DJANGO_AWS_LOCATION')
 
 # Media file management
-DEFAULT_FILE_STORAGE = 'config.settings.storage_backends.S3MediaStorage'
 AWS_MEDIA_BUCKET_NAME = env('DJANGO_AWS_MEDIA_BUCKET_NAME')
-AWS_S3_MEDIA_CUSTOM_DOMAIN =f"{AWS_MEDIA_BUCKET_NAME}.{AWS_S3_REGION_DOMAIN}" 
+AWS_S3_MEDIA_CUSTOM_DOMAIN =f"{AWS_MEDIA_BUCKET_NAME}.{AWS_S3_REGION_DOMAIN}"
+
+# https://docs.djangoproject.com/en/dev/ref/settings/#storages
+STORAGES = {
+    "default": {
+        "BACKEND": "config.settings.storage_backends.S3MediaStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 # GENERAL
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#debug
