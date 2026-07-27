@@ -75,9 +75,16 @@ TEMPLATES[0]["OPTIONS"]["loaders"] = [  # noqa F405
 
 # EMAIL
 # ------------------------------------------------------------------------------
+# Read once here so DEFAULT_FROM_EMAIL's default can derive from it below,
+# and reused by ANYMAIL further down instead of re-reading the env var.
+MAILGUN_DOMAIN = env("MAILGUN_DOMAIN")
 # https://docs.djangoproject.com/en/dev/ref/settings/#default-from-email
+# Defaults to the Mailgun sending domain itself so this stays valid for SPF/DKIM/DMARC
+# without needing a separate DJANGO_DEFAULT_FROM_EMAIL config var kept in sync by hand.
+# Once a verified custom domain is configured in Mailgun, either point MAILGUN_DOMAIN
+# at it, or set DJANGO_DEFAULT_FROM_EMAIL explicitly to override this default.
 DEFAULT_FROM_EMAIL = env(
-    "DJANGO_DEFAULT_FROM_EMAIL", default="Exhibit <noreply@example.com>"
+    "DJANGO_DEFAULT_FROM_EMAIL", default=f"Exhibit <noreply@{MAILGUN_DOMAIN}>"
 )
 # https://docs.djangoproject.com/en/dev/ref/settings/#server-email
 SERVER_EMAIL = env("DJANGO_SERVER_EMAIL", default=DEFAULT_FROM_EMAIL)
@@ -99,7 +106,7 @@ EMAIL_BACKEND = "anymail.backends.mailgun.EmailBackend"
 # https://anymail.readthedocs.io/en/stable/installation/#anymail-settings-reference
 ANYMAIL = {
     "MAILGUN_API_KEY": env("MAILGUN_API_KEY"),
-    "MAILGUN_SENDER_DOMAIN": env("MAILGUN_DOMAIN"),
+    "MAILGUN_SENDER_DOMAIN": MAILGUN_DOMAIN,
     "MAILGUN_API_URL": env("MAILGUN_API_URL", default="https://api.mailgun.net/v3"),
 }
 
@@ -163,7 +170,10 @@ LOGGING = {
 # https://simpleisbetterthancomplex.com/tutorial/2017/08/01/how-to-setup-amazon-s3-in-a-django-project.html
 AWS_ACCESS_KEY_ID = env('DJANGO_AWS_ACCESS_KEY_ID')
 AWS_SECRET_ACCESS_KEY = env('DJANGO_AWS_SECRET_ACCESS_KEY')
-# AWS_DEFAULT_ACL = None # to set privacy setting to default private
+# django-storages >=1.10 defaults this to None (inherit the bucket's own ACL)
+# instead of the old insecure 'public-read' default; this app's static/media
+# assets are meant to be publicly viewable, so restore that explicitly.
+AWS_DEFAULT_ACL = 'public-read'
 AWS_S3_REGION_NAME= env('DJANGO_AWS_S3_REGION_NAME')
 AWS_S3_REGION_DOMAIN = f"{AWS_S3_REGION_NAME}.digitaloceanspaces.com"
 AWS_S3_ENDPOINT_URL=f"https://{AWS_S3_REGION_DOMAIN}"
@@ -171,10 +181,18 @@ AWS_LOCATION = env('DJANGO_AWS_LOCATION')
 # Static Storage:
 AWS_STORAGE_BUCKET_NAME = env('DJANGO_AWS_STORAGE_BUCKET_NAME')
 AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.{AWS_S3_REGION_DOMAIN}"
-STATICFILES_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
 STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_LOCATION}/"
 
 # Media file management
-DEFAULT_FILE_STORAGE = 'config.settings.storage_backends.S3MediaStorage'
 AWS_MEDIA_BUCKET_NAME = env('DJANGO_AWS_MEDIA_BUCKET_NAME')
-AWS_S3_MEDIA_CUSTOM_DOMAIN =f"{AWS_MEDIA_BUCKET_NAME}.{AWS_S3_REGION_DOMAIN}" 
+AWS_S3_MEDIA_CUSTOM_DOMAIN =f"{AWS_MEDIA_BUCKET_NAME}.{AWS_S3_REGION_DOMAIN}"
+
+# https://docs.djangoproject.com/en/dev/ref/settings/#storages
+STORAGES = {
+    "default": {
+        "BACKEND": "config.settings.storage_backends.S3MediaStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+    },
+} 

@@ -17,6 +17,14 @@ SECRET_KEY = env(
 # https://docs.djangoproject.com/en/dev/ref/settings/#test-runner
 TEST_RUNNER = "django.test.runner.DiscoverRunner"
 
+# STORAGE
+# ------------------------------------------------------------------------------
+# Dummy values so that config.settings.storage_backends.S3MediaStorage can be
+# instantiated when Django loads migrations (see 0024_auto_20191110_2039.py).
+# Tests never actually hit S3/DigitalOcean.
+AWS_MEDIA_BUCKET_NAME = "test-media-bucket"
+AWS_S3_MEDIA_CUSTOM_DOMAIN = "test-media-bucket.nyc3.digitaloceanspaces.com"
+
 # CACHES
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#caches

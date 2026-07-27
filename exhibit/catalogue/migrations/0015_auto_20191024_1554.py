@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='artwork',
             name='framed',
-            field=models.NullBooleanField(verbose_name='Framed'),
+            field=models.BooleanField(null=True, verbose_name='Framed'),
         ),
         migrations.AlterField(
             model_name='artwork',

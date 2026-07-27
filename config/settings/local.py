@@ -10,16 +10,28 @@ env.read_env(str(ROOT_DIR.path(".envs/.local/.postgres")))
 # https://simpleisbetterthancomplex.com/tutorial/2017/08/01/how-to-setup-amazon-s3-in-a-django-project.html
 AWS_ACCESS_KEY_ID = env('DJANGO_AWS_ACCESS_KEY_ID')
 AWS_SECRET_ACCESS_KEY = env('DJANGO_AWS_SECRET_ACCESS_KEY')
-# AWS_DEFAULT_ACL = None # to set privacy setting to default private
+# django-storages >=1.10 defaults this to None (inherit the bucket's own ACL)
+# instead of the old insecure 'public-read' default; this app's static/media
+# assets are meant to be publicly viewable, so restore that explicitly.
+AWS_DEFAULT_ACL = 'public-read'
 AWS_S3_REGION_NAME= env('DJANGO_AWS_S3_REGION_NAME')
 AWS_S3_REGION_DOMAIN = f"{AWS_S3_REGION_NAME}.digitaloceanspaces.com"
 AWS_S3_ENDPOINT_URL=f"https://{AWS_S3_REGION_DOMAIN}"
 AWS_LOCATION = env('DJANGO_AWS_LOCATION')
 
 # Media file management
-DEFAULT_FILE_STORAGE = 'config.settings.storage_backends.S3MediaStorage'
 AWS_MEDIA_BUCKET_NAME = env('DJANGO_AWS_MEDIA_BUCKET_NAME')
-AWS_S3_MEDIA_CUSTOM_DOMAIN =f"{AWS_MEDIA_BUCKET_NAME}.{AWS_S3_REGION_DOMAIN}" 
+AWS_S3_MEDIA_CUSTOM_DOMAIN =f"{AWS_MEDIA_BUCKET_NAME}.{AWS_S3_REGION_DOMAIN}"
+
+# https://docs.djangoproject.com/en/dev/ref/settings/#storages
+STORAGES = {
+    "default": {
+        "BACKEND": "config.settings.storage_backends.S3MediaStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 # GENERAL
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#debug
@@ -52,6 +64,7 @@ EMAIL_BACKEND = env(
 EMAIL_HOST = "localhost"
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-port
 EMAIL_PORT = 1025
+ACCOUNT_EMAIL_CONFIRMATION_COOLDOWN = 0
 
 # django-debug-toolbar
 # ------------------------------------------------------------------------------

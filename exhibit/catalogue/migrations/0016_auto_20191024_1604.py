@@ -24,7 +24,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='artwork',
             name='framed',
-            field=models.NullBooleanField(help_text='Is the work framed?', verbose_name='Framed'),
+            field=models.BooleanField(help_text='Is the work framed?', null=True, verbose_name='Framed'),
         ),
         migrations.AlterField(
             model_name='artwork',
