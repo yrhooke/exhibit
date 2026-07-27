@@ -75,9 +75,16 @@ TEMPLATES[0]["OPTIONS"]["loaders"] = [  # noqa F405
 
 # EMAIL
 # ------------------------------------------------------------------------------
+# Read once here so DEFAULT_FROM_EMAIL's default can derive from it below,
+# and reused by ANYMAIL further down instead of re-reading the env var.
+MAILGUN_DOMAIN = env("MAILGUN_DOMAIN")
 # https://docs.djangoproject.com/en/dev/ref/settings/#default-from-email
+# Defaults to the Mailgun sending domain itself so this stays valid for SPF/DKIM/DMARC
+# without needing a separate DJANGO_DEFAULT_FROM_EMAIL config var kept in sync by hand.
+# Once a verified custom domain is configured in Mailgun, either point MAILGUN_DOMAIN
+# at it, or set DJANGO_DEFAULT_FROM_EMAIL explicitly to override this default.
 DEFAULT_FROM_EMAIL = env(
-    "DJANGO_DEFAULT_FROM_EMAIL", default="Exhibit <noreply@example.com>"
+    "DJANGO_DEFAULT_FROM_EMAIL", default=f"Exhibit <noreply@{MAILGUN_DOMAIN}>"
 )
 # https://docs.djangoproject.com/en/dev/ref/settings/#server-email
 SERVER_EMAIL = env("DJANGO_SERVER_EMAIL", default=DEFAULT_FROM_EMAIL)
@@ -99,7 +106,7 @@ EMAIL_BACKEND = "anymail.backends.mailgun.EmailBackend"
 # https://anymail.readthedocs.io/en/stable/installation/#anymail-settings-reference
 ANYMAIL = {
     "MAILGUN_API_KEY": env("MAILGUN_API_KEY"),
-    "MAILGUN_SENDER_DOMAIN": env("MAILGUN_DOMAIN"),
+    "MAILGUN_SENDER_DOMAIN": MAILGUN_DOMAIN,
     "MAILGUN_API_URL": env("MAILGUN_API_URL", default="https://api.mailgun.net/v3"),
 }
 
