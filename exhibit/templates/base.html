@@ -145,6 +145,16 @@
         return true;
       });
 
+      // pressing enter in any search text field runs the search and unfocuses the field
+      // (the search inputs are outside #search-form, so the browser won't submit it itself)
+      $('#search-bar-main input, #search-bar-more input').on('keydown', (event) => {
+        // ignore the enter that confirms an IME suggestion
+        if (event.key !== 'Enter' || event.originalEvent.isComposing) return;
+        event.preventDefault();
+        event.target.blur();
+        $("#search-form").submit();
+      });
+
       // TEXT AREA RESIZE
       // see https://www.impressivewebs.com/textarea-auto-resize/ for source
 
